@@ -70,6 +70,13 @@ export default function LeafletMap({ region, markers = [], style, scrollEnabled 
       style={[styles.map, style]}
       scrollEnabled={false}
       originWhitelist={['*']}
+      javaScriptEnabled={true}
+      domStorageEnabled={true}
+      startInLoadingState={true}
+      mixedContentMode="always"
+      allowFileAccess={true}
+      allowUniversalAccessFromFileURLs={true}
+      onError={(e) => console.error('WebView error:', e.nativeEvent)}
     />
   );
 }
