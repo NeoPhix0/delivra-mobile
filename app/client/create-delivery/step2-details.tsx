@@ -16,7 +16,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import MapView, { Marker, PROVIDER_DEFAULT } from 'react-native-maps';
+import LeafletMap from "@components/shared/LeafletMap";
 import { SharedHeader } from "@components/shared/SharedHeader";
 import { categoryService } from '@services/api';
 import { httpClient } from '@services/httpClient';
@@ -702,15 +702,15 @@ export default function DeliveryDetailsScreen() {
           {/* Map Preview */}
           {selectedCoords && Platform.OS !== 'web' && (
             <View style={styles.mapPreview}>
-              <MapView
-                provider={PROVIDER_DEFAULT}
-                style={{ flex: 1 }}
+              <LeafletMap
                 region={mapRegion}
+                markers={[
+                  selectedCoords && { latitude: selectedCoords.latitude, longitude: selectedCoords.longitude }
+                ].filter(Boolean) as any}
                 scrollEnabled={false}
                 zoomEnabled={false}
-              >
-                <Marker coordinate={selectedCoords} />
-              </MapView>
+                style={{ flex: 1 }}
+              />
             </View>
           )}
 
