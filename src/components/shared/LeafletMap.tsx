@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, ViewStyle } from 'react-native';
+import { StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { WebView } from 'react-native-webview';
 
 interface Marker {
@@ -23,6 +23,15 @@ interface Props {
 }
 
 export default function LeafletMap({ region, markers = [], style, scrollEnabled = true, zoomEnabled = true }: Props) {
+  if (!region || region.latitude == null || region.longitude == null || 
+      isNaN(region.latitude) || isNaN(region.longitude)) {
+    return (
+      <View style={[{ justifyContent: 'center', alignItems: 'center', backgroundColor: '#f0f0f0' }, style]}>
+        <Text style={{ color: '#666' }}>Loading map...</Text>
+      </View>
+    );
+  }
+
   const zoom = 15;
 
   const markersJs = markers

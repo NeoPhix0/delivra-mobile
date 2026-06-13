@@ -277,18 +277,19 @@ export default function OrderTrackingScreen() {
                 openGoogleMaps(lat, lng);
               }}
             >
-              <LeafletMap
-                region={{
-                  latitude: driverLocation?.lat ?? delivery?.pickupLat ?? 36.7538,
-                  longitude: driverLocation?.lng ?? delivery?.pickupLng ?? 3.0588,
-                }}
-                markers={[
-                  driverLocation && { latitude: driverLocation.lat, longitude: driverLocation.lng, title: 'Driver', emoji: '🚚' },
-                  delivery?.pickupLat && delivery?.pickupLng && { latitude: delivery.pickupLat, longitude: delivery.pickupLng, title: 'Pickup', emoji: '📦' },
-                  delivery?.deliveryLat && delivery?.deliveryLng && { latitude: delivery.deliveryLat, longitude: delivery.deliveryLng, title: 'Delivery', emoji: '🏠' },
-                ].filter(Boolean) as any}
-                style={styles.map}
-              />
+              <View style={{ height: 250, width: '100%' }}>
+                <LeafletMap
+                  region={{
+                    latitude: driverLocation?.lat ?? delivery?.pickupLat ?? 36.7538,
+                    longitude: driverLocation?.lng ?? delivery?.pickupLng ?? 3.0588,
+                  }}
+                  markers={[
+                    driverLocation && { latitude: driverLocation.lat, longitude: driverLocation.lng, title: 'Driver', emoji: '🚚' },
+                    delivery?.pickupLat && delivery?.pickupLng && { latitude: delivery.pickupLat, longitude: delivery.pickupLng, title: 'Pickup', emoji: '📦' },
+                    delivery?.deliveryLat && delivery?.deliveryLng && { latitude: delivery.deliveryLat, longitude: delivery.deliveryLng, title: 'Delivery', emoji: '🏠' },
+                  ].filter(Boolean) as any}
+                />
+              </View>
             </TouchableOpacity>
             <Text style={styles.mapHint}>Tap map to open in Google Maps</Text>
             <TouchableOpacity style={styles.mapControl}>
