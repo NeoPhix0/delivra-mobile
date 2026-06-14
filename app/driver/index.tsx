@@ -3,6 +3,7 @@ import { Href, router } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Animated, ScrollView, StatusBar, StyleSheet, Switch,
   Text, TouchableOpacity, View,
 } from "react-native";
@@ -101,14 +102,42 @@ export default function DriverDashboard() {
     }
   };
 
-  const quickActions: { id: string; title: string; icon: string; route: Href; color: string; bg: string }[] = [
-    { id: "active", title: "Active", icon: "truck", route: "/driver/active-delivery" as Href, color: colors.secondary, bg: colors.secondarySoft },
-    { id: "history", title: "History", icon: "clock", route: "/driver/delivery-history" as Href, color: colors.textSecondary, bg: colors.background },
-    { id: "withdraw", title: "Withdraw", icon: "credit-card", route: "/driver/withdraw-earnings" as Href, color: colors.success, bg: colors.success + "20" },
-    { id: "ratings", title: "Ratings", icon: "star", route: "/driver/ratings-reviews" as Href, color: colors.warning, bg: colors.warning + "20" },
-    { id: "earnings", title: "Earnings", icon: "bar-chart-2", route: "/driver/earnings" as Href, color: colors.primary, bg: colors.primarySoft },
-    { id: "profile", title: "Profile", icon: "user", route: "/driver/profile" as Href, color: colors.secondary, bg: colors.secondarySoft },
+  const activeDeliveryId = incomingRequests.find(r =>
+    ['ACCEPTED', 'PICKED_UP', 'ON_THE_WAY'].includes(r.status)
+  )?.id;
+
+  const quickActions: { id: string; title: string; icon: string; onPress: () => void; color: string; bg: string }[] = [
+    { id: "active", title: "Active", icon: "truck", onPress: () => {
+      if (activeDeliveryId) {
+        router.push({ pathname: "/driver/active-delivery", params: { id: activeDeliveryId } });
+      } else {
+        Alert.alert("No active delivery", "You have no active delivery at the moment.");
+      }
+    }, color: colors.secondary, bg: colors.secondarySoft },
+    { id: "history", title: "History", icon: "clock", onPress: () => router.push("/driver/delivery-history" as Href), color: colors.textSecondary, bg: colors.background },
+    { id: "withdraw", title: "Withdraw", icon: "credit-card", onPress: () => router.push("/driver/withdraw-earnings" as Href), color: colors.success, bg: colors.success + "20" },
+    { id: "ratings", title: "Ratings", icon: "star", onPress: () => router.push("/driver/ratings-reviews" as Href), color: colors.warning, bg: colors.warning + "20" },
+    { id: "earnings", title: "Earnings", icon: "bar-chart-2", onPress: () => router.push("/driver/earnings" as Href), color: colors.primary, bg: colors.primarySoft },
+    { id: "profile", title: "Profile", icon: "user", onPress: () => router.push("/driver/profile" as Href), color: colors.secondary, bg: colors.secondarySoft },
   ];
+
+  const handleAccept = async (deliveryId: string) => {
+    try {
+      await driverService.acceptDelivery(deliveryId);
+      router.push({ pathname: "/driver/active-delivery", params: { id: deliveryId } });
+    } catch (e) {
+      Alert.alert("Error", "Failed to accept delivery.");
+    }
+  };
+
+  const handleReject = async (deliveryId: string) => {
+    try {
+      await driverService.rejectDelivery(deliveryId);
+      loadData();
+    } catch (e) {
+      Alert.alert("Error", "Failed to reject delivery.");
+    }
+  };
 
   const userName = user?.full_name || user?.email?.split('@')[0] || 'Driver';
 
@@ -181,7 +210,7 @@ export default function DriverDashboard() {
                   label={action.title}
                   color={action.color}
                   bg={action.bg}
-                  onPress={() => router.push(action.route)}
+                  onPress={action.onPress}
                 />
               </View>
             ))}
@@ -211,10 +240,10 @@ export default function DriverDashboard() {
                 <Text style={styles.requestAmount}>{request.amount}</Text>
               </View>
               <View style={styles.requestActions}>
-                <TouchableOpacity style={styles.rejectBtn}>
+                <TouchableOpacity style={styles.rejectBtn} onPress={() => handleReject(request.id)}>
                   <Text style={styles.rejectBtnText}>Reject</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.acceptBtn}>
+                <TouchableOpacity style={styles.acceptBtn} onPress={() => handleAccept(request.id)}>
                   <Text style={styles.acceptBtnText}>Accept</Text>
                 </TouchableOpacity>
               </View>

@@ -62,8 +62,8 @@ export default function DriverProfileScreen() {
         setName(driverRes.name || userRes?.fullName || userRes?.full_name || "");
         setPhone(driverRes.phone || userRes?.phone || "");
         // After adaptKeys(), API fields become camelCase
-        setVehicleType(driverRes.vehicleType || driverRes.vehicle_type || "");
-        setVehiclePlate(driverRes.licenseNumber || driverRes.license_number || "");
+        setVehicleType(driverRes.vehicle?.type || driverRes.vehicleType || driverRes.vehicle_type || "");
+        setVehiclePlate(driverRes.vehicle?.plate || driverRes.licenseNumber || driverRes.license_number || "");
         setExperienceYears(String(driverRes.experienceYears ?? driverRes.experience_years ?? ""));
       } else if (userRes) {
         setName(userRes.fullName || userRes.full_name || "");

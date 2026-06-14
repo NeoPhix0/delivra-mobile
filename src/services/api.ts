@@ -131,10 +131,10 @@ export const driverService = {
     return adaptKeys(response);
   },
   async updateOnlineStatus(isOnline: boolean) {
-    return await httpClient.put('/driver/online-status', { is_online: isOnline });
+    return adaptKeys(await httpClient.put('/driver/online-status', { is_online: isOnline }));
   },
   async updateLocation(lat: number, lng: number) {
-    return await httpClient.put('/driver/location', { lat, lng });
+    return adaptKeys(await httpClient.put('/driver/location', { lat, lng }));
   },
   async getEarnings(period?: string) {
     const data = await httpClient.get('/driver/earnings', { params: { period } });

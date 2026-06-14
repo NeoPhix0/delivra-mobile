@@ -251,7 +251,18 @@ export default function ActiveDeliveryScreen() {
     deliveryAddress: delivery.deliveryAddress || delivery.delivery_address || '—',
     deliveryPhone: delivery.deliveryPhone || delivery.delivery_phone || '—',
     customer: delivery.client?.fullName || delivery.client_name || '—',
+    customerPhone: delivery.client?.phone || delivery.client_phone || '—',
     amount: `${delivery.totalPrice || delivery.total_price || 0} DA`,
+  };
+
+  const handleCall = (phone: string, name: string) => {
+    if (!phone || phone === '—') {
+      Alert.alert('No phone number', 'No phone number available for this contact.');
+      return;
+    }
+    Linking.openURL(`tel:${phone}`).catch(() =>
+      Alert.alert('Error', 'Unable to open phone dialer.')
+    );
   };
 
   return (
@@ -330,7 +341,7 @@ export default function ActiveDeliveryScreen() {
             <Text style={styles.locationLabel}>Pickup Location</Text>
             <Text style={styles.locationName}>{deliveryData.pickup}</Text>
             <Text style={styles.locationAddress}>{deliveryData.pickupAddress}</Text>
-            <TouchableOpacity style={[styles.callBtn, { backgroundColor: colors.success }]}>
+            <TouchableOpacity style={[styles.callBtn, { backgroundColor: colors.success }]} onPress={() => handleCall(deliveryData.pickupPhone, 'Pickup Contact')}>
               <Feather name="phone" size={14} color={colors.white} />
               <Text style={styles.callBtnText}>Call Pickup</Text>
             </TouchableOpacity>
@@ -345,7 +356,7 @@ export default function ActiveDeliveryScreen() {
             <Text style={styles.locationLabel}>Delivery Location</Text>
             <Text style={styles.locationName}>{deliveryData.delivery}</Text>
             <Text style={styles.locationAddress}>{deliveryData.deliveryAddress}</Text>
-            <TouchableOpacity style={[styles.callBtn, { backgroundColor: colors.success }]}>
+            <TouchableOpacity style={[styles.callBtn, { backgroundColor: colors.success }]} onPress={() => handleCall(deliveryData.deliveryPhone, 'Delivery Contact')}>
               <Feather name="phone" size={14} color={colors.white} />
               <Text style={styles.callBtnText}>Call Delivery</Text>
             </TouchableOpacity>
@@ -360,7 +371,7 @@ export default function ActiveDeliveryScreen() {
             <Text style={styles.locationLabel}>Customer</Text>
             <Text style={styles.locationName}>{deliveryData.customer}</Text>
             <Text style={styles.locationAddress}>Amount: {deliveryData.amount}</Text>
-            <TouchableOpacity style={[styles.callBtn, { backgroundColor: colors.success }]}>
+            <TouchableOpacity style={[styles.callBtn, { backgroundColor: colors.success }]} onPress={() => handleCall(deliveryData.customerPhone || '—', deliveryData.customer)}>
               <Feather name="phone" size={14} color={colors.white} />
               <Text style={styles.callBtnText}>Call Customer</Text>
             </TouchableOpacity>

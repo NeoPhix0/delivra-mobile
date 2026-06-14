@@ -37,9 +37,16 @@ export default function LeafletMap({ region, markers = [], style, scrollEnabled 
   const markersJs = markers
     .filter(m => m.latitude && m.longitude)
     .map(m => `
-      L.marker([${m.latitude}, ${m.longitude}])
+      L.marker([${m.latitude}, ${m.longitude}], {
+        icon: L.divIcon({
+          html: '<div style="font-size:28px;line-height:1;">${m.emoji || '📍'}</div>',
+          iconSize: [32, 32],
+          iconAnchor: [16, 32],
+          className: ''
+        })
+      })
         .addTo(map)
-        .bindPopup('${m.emoji || '📍'} ${m.title || ''}');
+        .bindPopup('${m.title || ''}');
     `).join('\n');
 
   const html = `
@@ -57,6 +64,14 @@ export default function LeafletMap({ region, markers = [], style, scrollEnabled 
     <body>
       <div id="map"></div>
       <script>
+        // Fix Leaflet default icon paths broken in WebView
+        delete L.Icon.Default.prototype._getIconUrl;
+        L.Icon.Default.mergeOptions({
+          iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+          iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+          shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+        });
+
         var map = L.map('map', {
           zoomControl: ${zoomEnabled},
           dragging: ${scrollEnabled},
